@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeatherFlow</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <i class="fa-solid fa-cloud-sun"></i>
+        <span>WeatherFlow</span>
+      </div>
+
+    </header>
+
+    <!-- Search -->
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="cityInput" placeholder="Search Here" autocomplete="off" />
+      </div>
+      <ul class="suggestions-list" id="suggestionsList"></ul>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="error-banner" id="errorBanner" style="display:none"></div>
+
+    <!-- Main Card -->
+    <div class="main-card" id="mainCard">
+      <div class="main-left">
+        <div class="city-name" id="cityName">Delhi</div>
+        <div class="date" id="dateTime"></div>
+        <div class="weather-icon" id="weatherIcon">
+          <i class="fa-solid fa-sun"></i>
+        </div>
+        <div class="temp" id="temperature">--°</div>
+        <div class="condition" id="condition">Loading...</div>
+      </div>
+      <div class="main-right">
+        <div class="stat-card">
+          <i class="fa-solid fa-droplet"></i>
+          <div>
+            <span class="stat-label">Humidity</span>
+            <span class="stat-value" id="humidity">--%</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fa-solid fa-wind"></i>
+          <div>
+            <span class="stat-label">Wind</span>
+            <span class="stat-value" id="wind">-- km/h</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fa-solid fa-eye"></i>
+          <div>
+            <span class="stat-label">Visibility</span>
+            <span class="stat-value" id="visibility">-- km</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fa-solid fa-gauge-high"></i>
+          <div>
+            <span class="stat-label">Pressure</span>
+            <span class="stat-value" id="pressure">-- hPa</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fa-solid fa-temperature-half"></i>
+          <div>
+            <span class="stat-label">Feels Like</span>
+            <span class="stat-value" id="feelsLike">--°</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fa-solid fa-arrow-up"></i>
+          <div>
+            <span class="stat-label">High / Low</span>
+            <span class="stat-value" id="highLow">-- / --</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fa-solid fa-sun"></i>
+          <div>
+            <span class="stat-label">UV Index</span>
+            <span class="stat-value" id="uvIndex">--</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fa-solid fa-cloud-sun"></i>
+          <div>
+            <span class="stat-label">Sunrise / Sunset</span>
+            <span class="stat-value" id="sunTimes">-- / --</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hourly Forecast -->
+    <div class="section-title">Hourly Forecast</div>
+    <div class="hourly-scroll" id="hourlyScroll">
+      <div class="loading-placeholder">Loading hourly data...</div>
+    </div>
+
+    <!-- 7-Day Forecast -->
+    <div class="section-title">7-Day Forecast</div>
+    <div class="weekly-grid" id="weeklyGrid">
+      <div class="loading-placeholder">Loading forecast...</div>
+    </div>
+
+    <!-- Air Quality -->
+    <div class="section-title">Air Quality Index</div>
+    <div class="aqi-card">
+      <div class="aqi-left">
+        <div class="aqi-score" id="aqiScore">--</div>
+        <div class="aqi-label" id="aqiLabel">Loading</div>
+      </div>
+      <div class="aqi-bars">
+        <div class="aqi-item">
+          <span>PM2.5</span>
+          <div class="bar-track"><div class="bar-fill" id="bar-pm25" style="width:0%"></div></div>
+          <span id="val-pm25">-- µg</span>
+        </div>
+        <div class="aqi-item">
+          <span>PM10</span>
+          <div class="bar-track"><div class="bar-fill" id="bar-pm10" style="width:0%"></div></div>
+          <span id="val-pm10">-- µg</span>
+        </div>
+        <div class="aqi-item">
+          <span>O₃</span>
+          <div class="bar-track"><div class="bar-fill" id="bar-o3" style="width:0%"></div></div>
+          <span id="val-o3">-- µg</span>
+        </div>
+        <div class="aqi-item">
+          <span>NO₂</span>
+          <div class="bar-track"><div class="bar-fill" id="bar-no2" style="width:0%"></div></div>
+          <span id="val-no2">-- µg</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thermal Map -->
+    <div class="section-title" style="margin-top:28px">India Thermal Temperature Map</div>
+    <div class="map-card">
+      <div class="map-controls">
+        <button class="map-btn active" onclick="setLayer('temp_new', this)">Temperature</button>
+        <button class="map-btn" onclick="setLayer('precipitation_new', this)">Precipitation</button>
+        <button class="map-btn" onclick="setLayer('wind_new', this)">Wind</button>
+        <button class="map-btn" onclick="setLayer('clouds_new', this)">Clouds</button>
+      </div>
+      <div id="indiaMap"></div>
+      <div class="map-legend">
+        <div class="legend-gradient"></div>
+        <div class="legend-labels">
+          <span>-20°C</span><span>0°C</span><span>20°C</span><span>40°C</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="footer-copy">&#169; 2026</span>
+      <span class="footer-divider">·</span>
+      <span class="footer-dev">Developed by <span class="footer-name">Shrivatts Rastogi</span></span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
